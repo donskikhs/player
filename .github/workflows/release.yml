@@ -54,3 +54,10 @@ jobs:
           git push
           # Запись от имени Actions сама сборку сайта не запускает.
           gh api -X POST "repos/$GH_REPO/pages/builds"
+      - name: Проба прав без публикации
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          set -euo pipefail
+          if [ "${{ steps.check.outputs.draft }}" = true ]; then gh release edit "$TAG" --draft=true; fi
+          git push --dry-run origin HEAD:main
+          gh api -X POST "repos/$GH_REPO/pages/builds"
